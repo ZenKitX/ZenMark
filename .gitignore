@@ -100,3 +100,6 @@ Desktop.ini
 .coze-logs
 
 /src/generated/prisma
+.env
+.env.local
+!.env.example
