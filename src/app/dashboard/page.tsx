@@ -37,6 +37,7 @@ import {
   FileTextIcon,
   EditIcon,
   SettingsIcon,
+  PackageIcon,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -280,6 +281,12 @@ export default function DashboardPage() {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
+                  <DropdownMenuItem asChild>
+                    <Link href="/plugins">
+                      <PackageIcon className="w-4 h-4 mr-2" />
+                      Plugins
+                    </Link>
+                  </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <Link href="/settings">
                       <SettingsIcon className="w-4 h-4 mr-2" />

@@ -43,8 +43,8 @@ function parseChromeHtml(html: string): BookmarkNode[] {
       parentResults.push(bookmark);
     } else if (node.nodeName === "H3") {
       // Folder - traverse children
-      const folder = node as HTMLElement;
-      const folderNode = node.nextElementSibling;
+      const element = node as Element;
+      const folderNode = element.nextElementSibling;
       if (folderNode?.nodeName === "DL") {
         traverse(folderNode, parentResults);
       }
@@ -75,7 +75,7 @@ function flattenBookmarks(
     if (node.href && node.href.startsWith("http")) {
       results.push({
         url: node.href,
-        title: node.text || node.url,
+        title: node.text || node.href,
         favicon: node.icon,
         addedAt: node.date_added 
           ? new Date(parseInt(node.date_added) * 1000)

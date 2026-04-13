@@ -1,28 +1,123 @@
-# 插件系统
+# ZenMark Plugins
 
-ZenMark 采用插件化架构，允许扩展功能而不污染核心代码。
+ZenMark features a powerful plugin system that allows you to extend functionality with creative features.
 
-## 插件接口
+## Available Plugins
+
+### Productivity Plugins
+
+#### Reading Rainbow
+Track reading status with color-coded states: unread (red), reading (yellow), completed (green).
+
+**Features:**
+- Visual reading status indicators
+- Filter bookmarks by reading status
+- Customizable status labels and colors
+
+#### Auto Tagger
+Automatically suggest tags based on URL and content analysis.
+
+**Features:**
+- Pattern-based tag rules
+- Domain extraction as tags
+- Customizable suggestion count
+- Extensible rule system
+
+#### Quick Notes
+Enhanced note-taking with markdown support and inline tags.
+
+**Features:**
+- Markdown rendering
+- Inline tag extraction (#tag or @tag)
+- Auto-save functionality
+- Searchable notes
+
+#### Reading Time
+Estimate and track reading time for bookmarks.
+
+**Features:**
+- Word count estimation
+- Reading time calculation based on WPM
+- Reading difficulty categorization
+- Configurable reading speed
+
+### Enhancement Plugins
+
+#### Link Preview
+Fetch and display preview information for URLs.
+
+**Features:**
+- Title and description extraction
+- Favicon detection
+- Cached preview data
+- Open Graph meta tag support
+
+#### Screenshot Capture
+Capture and store screenshots/thumbnails for bookmarks.
+
+**Features:**
+- Thumbnail generation
+- Multiple format support (WebP, PNG, JPEG)
+- Quality control
+- Lazy loading for performance
+
+### Utility Plugins
+
+#### Smart Archive
+Detect and handle expired or moved links automatically.
+
+**Features:**
+- HTTP status checking
+- Redirect detection
+- Batch URL validation
+- Auto-archive 404 links
+
+#### Bookmarks Recovery
+Recover accidentally deleted bookmarks within 30 days.
+
+**Features:**
+- Soft delete with recovery bin
+- Automatic cleanup
+- Batch recovery
+- Retention period configuration
+
+## Managing Plugins
+
+### Enable/Disable Plugins
+
+1. Go to **Plugins** page from the dashboard menu
+2. Toggle the switch for each plugin to enable/disable
+3. Changes are saved automatically
+
+### Plugin Settings
+
+Each plugin has customizable settings. Click on a plugin card to:
+- View detailed information
+- Configure plugin options
+- Enable or disable the plugin
+
+## Architecture
+
+### Plugin Interface
 
 ```typescript
 interface ZenMarkPlugin {
-  // 必需字段
-  id: string;           // 唯一标识
-  name: string;         // 显示名称
-  version: string;      // 版本号
-  description: string;  // 描述
-
-  // 可选配置
+  id: string;
+  name: string;
+  version: string;
+  description: string;
+  author?: string;
   settings?: Record<string, unknown>;
 
-  // 生命周期
+  // Lifecycle hooks
   onInstall?: () => Promise<void>;
   onUninstall?: () => Promise<void>;
   onEnable?: () => Promise<void>;
   onDisable?: () => Promise<void>;
 
-  // 功能
+  // Feature hooks
   renderWidget?: (container: HTMLElement) => void;
+  registerRoutes?: () => PluginRoute[];
   interceptBookmark?: (bookmark: PluginBookmark) => PluginBookmark;
   onBookmarkCreated?: (bookmark: PluginBookmark) => Promise<void>;
   onBookmarkUpdated?: (bookmark: PluginBookmark) => Promise<void>;
@@ -30,124 +125,22 @@ interface ZenMarkPlugin {
 }
 ```
 
-## 创建插件
+### Creating Custom Plugins
 
-### 1. 定义插件
+1. Create a new file in `src/lib/plugins/presets/`
+2. Implement the `ZenMarkPlugin` interface
+3. Export the plugin
+4. Register in `registry.ts`
+5. Enable in the Plugins page
 
-```typescript
-// src/lib/plugins/presets/my-plugin.ts
-import type { ZenMarkPlugin } from '../index';
+## Storage
 
-export const myPlugin: ZenMarkPlugin = {
-  id: 'zenmark-my-plugin',
-  name: 'My Plugin',
-  version: '1.0.0',
-  description: 'A sample plugin',
+Plugin settings are stored in:
+- `localStorage` for client-side settings
+- Database for persistent user data
 
-  settings: {
-    enabled: true
-  },
+## Security
 
-  onEnable: async () => {
-    console.log('Plugin enabled');
-  },
-
-  onBookmarkCreated: async (bookmark) => {
-    console.log('New bookmark:', bookmark);
-    return bookmark;
-  }
-};
-```
-
-### 2. 注册插件
-
-```typescript
-// src/lib/plugins/index.ts
-import { myPlugin } from './presets/my-plugin';
-
-pluginRegistry.register(myPlugin);
-```
-
-### 3. 启用插件
-
-```typescript
-await pluginRegistry.enable('zenmark-my-plugin');
-```
-
-## 内置插件
-
-### Reading Rainbow (阅读彩虹)
-
-追踪阅读状态，用颜色标识：
-
-- 🔴 未读 (Unread)
-- 🟡 正在读 (Reading)  
-- 🟢 已读 (Completed)
-
-```typescript
-import { readingRainbowPlugin } from './presets/reading-rainbow';
-
-pluginRegistry.register(readingRainbowPlugin);
-```
-
-### 更多插件
-
-- Timeline - 时间线视图
-- QuickNote - 快捷笔记
-- KnowledgeCard - 知识卡片
-- SmartReminder - 智能提醒
-- TagConstellation - 标签星座图
-- Achievements - 成就系统
-
-## 插件配置
-
-插件设置存储在数据库中：
-
-```typescript
-model PluginConfig {
-  id        String @id
-  pluginId  String
-  enabled   Boolean @default(false)
-  settings  String?  // JSON
-  userId    String
-}
-```
-
-## 开发指南
-
-### 钩子使用
-
-```typescript
-// 拦截书签
-interceptBookmark: (bookmark) => {
-  // 在保存前修改书签
-  return {
-    ...bookmark,
-    note: `[${new Date().toLocaleDateString()}] ${bookmark.note || ''}`
-  };
-}
-
-// 书签创建后
-onBookmarkCreated: async (bookmark) => {
-  await sendNotification(`新书签: ${bookmark.title}`);
-}
-
-// 书签更新后
-onBookmarkUpdated: async (bookmark) => {
-  await logBookmarkChange(bookmark);
-}
-```
-
-### 渲染小组件
-
-```typescript
-renderWidget: (container) => {
-  container.innerHTML = `
-    <div class="my-plugin-widget">
-      <h3>统计</h3>
-      <p>书签总数: <span id="count">0</span></p>
-    </div>
-  `;
-  updateCount();
-}
-```
+- Plugins run in a sandboxed environment
+- Limited access to browser APIs
+- No direct database access without API routes

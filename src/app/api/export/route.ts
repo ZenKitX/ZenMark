@@ -96,7 +96,14 @@ export async function GET(request: Request) {
 /**
  * Generate HTML export compatible with Chrome/Firefox bookmarks
  */
-function generateHtmlExport(bookmarks: Awaited<ReturnType<typeof prisma.bookmark.findMany>>): string {
+function generateHtmlExport(bookmarks: {
+  id: string;
+  url: string | null;
+  createdAt: Date;
+  type: string;
+  title: string;
+  tags: Array<{ tag: { name: string } }>;
+}[]): string {
   const date = new Date().toISOString();
   
   // Group bookmarks by tag for organization
@@ -104,7 +111,7 @@ function generateHtmlExport(bookmarks: Awaited<ReturnType<typeof prisma.bookmark
   const untagged: typeof bookmarks = [];
   
   for (const bookmark of bookmarks) {
-    if (bookmark.tags.length > 0) {
+    if (bookmark.tags && bookmark.tags.length > 0) {
       for (const { tag } of bookmark.tags) {
         if (!byTags.has(tag.name)) {
           byTags.set(tag.name, []);
