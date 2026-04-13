@@ -36,7 +36,9 @@ import {
   LinkIcon,
   FileTextIcon,
   EditIcon,
+  SettingsIcon,
 } from "lucide-react";
+import Link from "next/link";
 
 interface Tag {
   id: string;
@@ -278,6 +280,12 @@ export default function DashboardPage() {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
+                  <DropdownMenuItem asChild>
+                    <Link href="/settings">
+                      <SettingsIcon className="w-4 h-4 mr-2" />
+                      Settings
+                    </Link>
+                  </DropdownMenuItem>
                   <DropdownMenuItem>
                     <TagIcon className="w-4 h-4 mr-2" />
                     Manage Tags

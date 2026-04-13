@@ -1,126 +1,37 @@
-# ZenMark 项目概览
+# ZenMark
 
-```
-╔════════════════════════════════════════════════════════════════╗
-║                                                                ║
-║     ██╗    ██╗███████╗██╗      ██████╗ ██████╗ ███╗   ███╗    ║
-║     ██║    ██║██╔════╝██║     ██╔════╝██╔═══██╗████╗ ████║    ║
-║     ██║ █╗ ██║█████╗  ██║     ██║     ██║   ██║██╔████╔██║    ║
-║     ██║███╗██║██╔══╝  ██║     ██║     ██║   ██║██║╚██╔╝██║    ║
-║     ╚███╔███╔╝███████╗███████╗╚██████╗╚██████╔╝██║ ╚═╝ ██║    ║
-║      ╚══╝╚══╝ ╚══════╝╚══════╝ ╚═════╝ ╚═════╝ ╚═╝     ╚═╝    ║
-║                                                                ║
-║                    你的书签，禅意管理                            ║
-║                                                                ║
-╚════════════════════════════════════════════════════════════════╝
-```
+A lightweight, extensible bookmark manager with a zen approach.
 
----
+[Documentation](docs/getting-started.md) | [API Reference](docs/api.md) | [Deployment](docs/deployment.md)
 
-## 项目定位
+## Features
 
-| 项目 | 说明 |
-|------|------|
-| **名称** | ZenMark |
-| **定位** | 轻量级个人书签管理工具 |
-| **许可证** | MIT License |
-| **理念** | 简单、高效、可扩展 |
-| **设计原则** | 完全自主开发，创意功能插件化 |
+- **Simple & Fast** - Minimal dependencies, SQLite database
+- **Browser Extension** - Save bookmarks with one click
+- **Plugin System** - Extend functionality with plugins
+- **Import/Export** - Migrate from other bookmark managers
+- **Self-hosted** - Your data, your control
 
----
+## Tech Stack
 
-## 核心特点
+- Next.js 16
+- Prisma 7 + SQLite
+- NextAuth.js
+- TypeScript
+- Tailwind CSS
 
-### 1. 极简设计
-- 书签管理如禅意般宁静有序
-- 去繁就简，只保留核心功能
-- 单容器部署，几分钟上线
+## Quick Start
 
-### 2. 插件系统
-- 7 个原创创意插件
-- 按需启用/禁用
-- 支持第三方插件开发
-
-### 3. 浏览器优先
-- Chrome/Firefox 扩展
-- 一键保存当前页面
-- 快捷键支持
-
-### 4. 自主开发
-- 100% 原创代码
-- MIT 许可证
-- 不依赖任何 AGPL 项目
-
----
-
-## 创意插件一览
-
-| 插件 | 功能 | 价值 |
-|------|------|------|
-| 🎯 Timeline | 时间线视图 | 仿 Twitter 浏览体验 |
-| ⚡ QuickNote | 快捷笔记 | 一键保存优化 |
-| 🌈 ReadingRainbow | 阅读彩虹 | 颜色追踪阅读状态 |
-| 💎 KnowledgeCard | 知识卡片 | 美观的卡片展示 |
-| 🔔 SmartReminder | 智能提醒 | 定期提醒重读 |
-| ✨ TagConstellation | 标签星座图 | 可视化标签关系 |
-| 🏆 Achievements | 成就系统 | 游戏化收集 |
-
----
-
-## 技术栈
-
-```
-前端:     Next.js 16 + React 19 + TypeScript
-UI:       Tailwind CSS + shadcn/ui
-数据库:   SQLite + Prisma ORM
-认证:     NextAuth.js
-扩展:     Chrome/Firefox (Manifest V3)
-部署:     Docker
-许可证:   MIT
+```bash
+git clone https://github.com/h1s97x/ZenMark.git
+cd ZenMark
+pnpm install
+cp .env.example .env
+pnpm dev
 ```
 
----
+Visit http://localhost:3000
 
-## 项目文档
+## License
 
-| 文档 | 说明 |
-|------|------|
-| `ZenMark-Project-Spec.md` | 完整项目规范 |
-| `ZenMark-Development-Log.md` | 开发过程记录 |
-| `karakeep-research-report.md` | 调研参考 (仅参考) |
-
----
-
-## 开发状态
-
-```
-[████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░]  51%
-
-已完成:
-✅ 项目调研
-✅ 设计规范
-✅ 插件架构设计
-✅ 数据库 Schema 设计
-
-进行中:
-🔄 文档整理
-
-待开始:
-⏳ 项目初始化
-⏳ 核心功能开发
-⏳ 浏览器扩展开发
-⏳ 插件系统开发
-```
-
----
-
-## 下一步
-
-1. 创建 GitHub 仓库
-2. 初始化 Next.js 项目
-3. 配置 Prisma + SQLite
-4. 开始核心功能开发
-
----
-
-*ZenMark - 让书签管理成为一种享受*
+MIT
