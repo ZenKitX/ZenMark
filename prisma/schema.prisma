@@ -1,0 +1,196 @@
+// ZenMark - Personal Bookmark Manager
+// MIT License
+// 
+// Database Schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// ============================================
+// User & Authentication
+// ============================================
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  password  String
+  image     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  bookmarks      Bookmark[]
+  tags           Tag[]
+  lists          List[]
+  pluginConfigs  PluginConfig[]
+  achievements   UserAchievement[]
+  sessions       Session[]
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  createdAt    DateTime @default(now())
+  
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token     String   @unique
+  expires   DateTime
+
+  @@id([identifier, token])
+}
+
+// ============================================
+// Core: Bookmarks
+// ============================================
+
+model Bookmark {
+  id          String   @id @default(cuid())
+  type        String   // 'link' | 'text'
+  url         String?
+  title       String
+  description String?
+  content     String?  // For text notes
+  imageUrl    String?
+  favicon     String?
+  note        String?
+  archived    Boolean  @default(false)
+  favourited  Boolean  @default(false)
+  readingStatus String? // 'unread' | 'reading' | 'completed'
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  tags        BookmarkTag[]
+  lists       BookmarkList[]
+  reminders   Reminder[]
+
+  @@index([userId])
+  @@index([createdAt])
+  @@index([favourited])
+  @@index([archived])
+}
+
+// ============================================
+// Core: Tags
+// ============================================
+
+model Tag {
+  id        String   @id @default(cuid())
+  name      String
+  color     String   @default("#6366f1")
+  createdAt DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  bookmarks BookmarkTag[]
+
+  @@unique([userId, name])
+  @@index([userId])
+}
+
+model BookmarkTag {
+  bookmarkId String
+  tagId      String
+  createdAt  DateTime @default(now())
+
+  bookmark Bookmark @relation(fields: [bookmarkId], references: [id], onDelete: Cascade)
+  tag      Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([bookmarkId, tagId])
+  @@index([tagId])
+}
+
+// ============================================
+// Core: Lists
+// ============================================
+
+model List {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  icon        String   @default("bookmark")
+  createdAt   DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  bookmarks BookmarkList[]
+
+  @@index([userId])
+}
+
+model BookmarkList {
+  bookmarkId String
+  listId     String
+  addedAt    DateTime @default(now())
+
+  bookmark Bookmark @relation(fields: [bookmarkId], references: [id], onDelete: Cascade)
+  list     List    @relation(fields: [listId], references: [id], onDelete: Cascade)
+
+  @@id([bookmarkId, listId])
+  @@index([listId])
+}
+
+// ============================================
+// Plugin System
+// ============================================
+
+model PluginConfig {
+  id       String  @id @default(cuid())
+  pluginId String
+  enabled  Boolean @default(false)
+  settings String? // JSON string for plugin-specific settings
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, pluginId])
+  @@index([userId])
+}
+
+model UserAchievement {
+  id            String   @id @default(cuid())
+  achievementId String
+  unlockedAt    DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, achievementId])
+  @@index([userId])
+}
+
+// ============================================
+// Plugin: Smart Reminder
+// ============================================
+
+model Reminder {
+  id           String    @id @default(cuid())
+  interval     Int       // Days between reminders
+  lastNotified DateTime?
+  nextNotify   DateTime
+  enabled      Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+
+  bookmarkId String
+  bookmark   Bookmark @relation(fields: [bookmarkId], references: [id], onDelete: Cascade)
+
+  @@index([bookmarkId])
+  @@index([nextNotify])
+}
